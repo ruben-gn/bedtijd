@@ -2,9 +2,9 @@
 	"name": "Bedtijd",
 	"short_name": "Bedtijd",
 	"lang": "nl",
-	"start_url": "/",
+	"start_url": "./",
 	"display": "standalone",
 	"background_color": "#141a2b",
 	"theme_color": "#141a2b",
-	"icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+	"icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

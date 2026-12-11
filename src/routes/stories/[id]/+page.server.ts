@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { OPENROUTER_API_KEY, TEXT_MODEL } from '$app/env/private';
 import { db } from '#lib/server/db.ts';
 import { getStory, resetStory, storyChildren } from '#lib/server/stories.ts';
@@ -23,6 +24,6 @@ export const actions: Actions = {
 			resetStory(db, story.id, TEXT_MODEL);
 			void generate(db, story.id, { apiKey: OPENROUTER_API_KEY, model: TEXT_MODEL });
 		}
-		redirect(303, `/stories/${story.id}`);
+		redirect(303, resolve('/stories/[id]', { id: String(story.id) }));
 	}
 };

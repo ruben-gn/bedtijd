@@ -1,10 +1,6 @@
-# No auth in the app (docs/adr/0001): keep this port off the public internet.
+# Builds and tags the image only; running happens via the hub compose in ~/server.
+# No auth in the app (docs/adr/0001): the hub publishes it on the tailnet only.
 services:
   bedtijd:
     build: .
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    env_file: .env
-    volumes:
-      - ./data:/data
+    image: bedtijd:latest

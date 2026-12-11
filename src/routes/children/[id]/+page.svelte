@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import ChildForm from '#lib/components/ChildForm.svelte';
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
 </script>
 
 <main>
-	<p><a href="/children">← Kinderen</a></p>
+	<p><a href={resolve('/children')}>← Kinderen</a></p>
 	<h1>{data.child.name}</h1>
 	<ChildForm values={form?.values ?? data.child} errors={form?.errors} submit="Opslaan" />
 	<form

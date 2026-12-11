@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
 
@@ -14,11 +15,11 @@
 </script>
 
 <main>
-	<p><a href="/">← Bedtijd</a></p>
+	<p><a href={resolve('/')}>← Bedtijd</a></p>
 	<h1>Nieuw verhaal</h1>
 
 	{#if !data.children.length}
-		<p>Voeg eerst een <a href="/children/new">kind</a> toe.</p>
+		<p>Voeg eerst een <a href={resolve('/children/new')}>kind</a> toe.</p>
 	{:else}
 		<form method="POST" action="?/request">
 			<fieldset>

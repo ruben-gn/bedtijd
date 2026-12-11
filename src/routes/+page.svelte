@@ -1,7 +1,11 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+</script>
+
 <main>
 	<h1>Bedtijd</h1>
-	<p><a href="/stories/new">Nieuw verhaal</a></p>
-	<p><a href="/children">Kinderen</a></p>
+	<p><a href={resolve('/stories/new')}>Nieuw verhaal</a></p>
+	<p><a href={resolve('/children')}>Kinderen</a></p>
 </main>
 
 <style>

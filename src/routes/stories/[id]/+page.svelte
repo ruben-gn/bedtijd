@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { paragraphs, parseStory } from '#lib/storyText.ts';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
@@ -11,7 +12,7 @@
 
 	$effect(() => {
 		if (data.story.status !== 'generating') return;
-		const es = new EventSource(`/stories/${data.story.id}/stream`);
+		const es = new EventSource(resolve('/stories/[id]/stream', { id: String(data.story.id) }));
 		es.onmessage = (m) => {
 			const e = JSON.parse(m.data);
 			if (e.type === 'init') raw = e.raw;
@@ -28,7 +29,7 @@
 </script>
 
 <main>
-	<p><a href="/">← Bedtijd</a></p>
+	<p><a href={resolve('/')}>← Bedtijd</a></p>
 	<p class="muted">Voor {data.children.join(' en ') || '—'} · leesleeftijd {data.story.readingAge}</p>
 	<h1>{story.title || 'Verhaal wordt geschreven…'}</h1>
 

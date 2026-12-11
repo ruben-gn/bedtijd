@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 </script>
@@ -8,13 +9,13 @@
 	{#if data.children.length}
 		<ul>
 			{#each data.children as child (child.id)}
-				<li><a href="/children/{child.id}">{child.name}</a> <span>{child.age} jaar</span></li>
+				<li><a href={resolve('/children/[id]', { id: String(child.id) })}>{child.name}</a> <span>{child.age} jaar</span></li>
 			{/each}
 		</ul>
 	{:else}
 		<p>Nog geen kinderen.</p>
 	{/if}
-	<p><a href="/children/new">+ Kind toevoegen</a></p>
+	<p><a href={resolve('/children/new')}>+ Kind toevoegen</a></p>
 </main>
 
 <style>

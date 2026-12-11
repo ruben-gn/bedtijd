@@ -10,7 +10,9 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// Served under /bedtijd behind tailscale serve (docs/adr/0005).
+			paths: { base: '/bedtijd' }
 		})
 	],
 	test: {
