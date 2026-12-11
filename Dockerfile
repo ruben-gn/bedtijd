@@ -4,7 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build && npm prune --omit=dev
+# Placeholders: the build analysis validates env vars; real values come from the runtime env.
+RUN OPENROUTER_API_KEY=build TEXT_MODEL=build npm run build && npm prune --omit=dev
 
 FROM node:22-slim
 WORKDIR /app

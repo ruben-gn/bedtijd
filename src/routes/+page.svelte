@@ -1,5 +1,6 @@
 <main>
 	<h1>Bedtijd</h1>
+	<p><a href="/stories/new">Nieuw verhaal</a></p>
 	<p><a href="/children">Kinderen</a></p>
 </main>
 
