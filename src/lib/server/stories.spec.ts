@@ -6,19 +6,24 @@ import { createChild, deleteChild, getChild } from './children';
 import {
 	buildPrompt,
 	createStory,
+	deleteStory,
 	failInterrupted,
 	finishStory,
 	getStory,
+	listStories,
 	parseRequestForm,
 	readingAge,
-	recentStories
+	recentStories,
+	resetStory,
+	setFavourite
 } from './stories';
 
 const sql = (f: string) => readFileSync(new URL(`./migrations/${f}`, import.meta.url), 'utf8');
 function freshDb() {
 	const db = new Database(':memory:');
 	db.pragma('foreign_keys = ON');
-	migrate(db, { './001_children.sql': sql('001_children.sql'), './002_stories.sql': sql('002_stories.sql') });
+	const files = ['001_children.sql', '002_stories.sql', '003_favourite.sql'];
+	migrate(db, Object.fromEntries(files.map((f) => [`./${f}`, sql(f)])));
 	return db;
 }
 const form = (o: [string, string][]) => {
@@ -87,6 +92,58 @@ describe('stories', () => {
 		const s = createStory(db, { childIds: [c], length: 'short', readingAge: 5, wish: '' }, 'm');
 		failInterrupted(db);
 		expect(getStory(db, s)).toMatchObject({ status: 'failed', error: 'onderbroken' });
+	});
+});
+
+describe('Library', () => {
+	function setup() {
+		const db = freshDb();
+		const noor = createChild(db, { name: 'Noor', birthDate: '2022-01-01', likes: '', avoid: '' });
+		const sem = createChild(db, { name: 'Sem', birthDate: '2018-01-01', likes: '', avoid: '' });
+		const req = (ids: number[]) => createStory(db, { childIds: ids, length: 'short', readingAge: 5, wish: '' }, 'm');
+		return { db, noor, sem, req };
+	}
+
+	it('lists every Story newest first, with Children names and status', () => {
+		const { db, noor, sem, req } = setup();
+		const s1 = req([noor]);
+		const s2 = req([noor, sem]);
+		done(db, s1, 'een');
+		db.prepare(`UPDATE story SET created_at = '2026-01-01 19:00:00' WHERE id = ?`).run(s1);
+		expect(listStories(db)).toEqual([
+			{ id: s2, title: '', status: 'generating', favourite: false, createdAt: expect.any(String), children: ['Noor', 'Sem'] },
+			{ id: s1, title: 'een', status: 'done', favourite: false, createdAt: '2026-01-01 19:00:00', children: ['Noor'] }
+		]);
+	});
+
+	it('shows no names once the only Child is deleted', () => {
+		const { db, noor, req } = setup();
+		const s = req([noor]);
+		deleteChild(db, noor);
+		expect(listStories(db)).toMatchObject([{ id: s, children: [] }]);
+	});
+
+	it('filters Favourites, toggles them, and regenerating clears the mark', () => {
+		const { db, noor, req } = setup();
+		const s1 = req([noor]);
+		const s2 = req([noor]);
+		setFavourite(db, s1, true);
+		expect(listStories(db, { favouritesOnly: true }).map((s) => s.id)).toEqual([s1]);
+		expect(getStory(db, s1)?.favourite).toBe(true);
+		setFavourite(db, s1, false);
+		expect(listStories(db, { favouritesOnly: true })).toEqual([]);
+		setFavourite(db, s2, true);
+		resetStory(db, s2, 'm');
+		expect(getStory(db, s2)?.favourite).toBe(false);
+	});
+
+	it('deletes a Story and its Child links, keeping the Child', () => {
+		const { db, noor, req } = setup();
+		const s = req([noor]);
+		deleteStory(db, s);
+		expect(getStory(db, s)).toBeUndefined();
+		expect(db.prepare('SELECT count(*) AS n FROM story_child').get()).toEqual({ n: 0 });
+		expect(getChild(db, noor)?.name).toBe('Noor');
 	});
 });
 

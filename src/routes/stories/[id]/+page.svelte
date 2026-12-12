@@ -41,12 +41,27 @@
 		<p class="muted">✎ …</p>
 	{:else if status === 'failed'}
 		<p class="error">Er ging iets mis: {error}</p>
-		<form method="POST" action="?/regenerate"><button>Probeer opnieuw</button></form>
+		<div class="buttons">
+			<form method="POST" action="?/regenerate"><button>Probeer opnieuw</button></form>
+			{@render remove()}
+		</div>
 	{:else}
 		<p class="end">✦</p>
-		<form method="POST" action="?/regenerate"><button>Nieuwe versie</button></form>
+		<div class="buttons">
+			<form method="POST" action="?/favourite">
+				<button>{data.story.favourite ? '★' : '☆'} Favoriet</button>
+			</form>
+			<form method="POST" action="?/regenerate"><button>Nieuwe versie</button></form>
+			{@render remove()}
+		</div>
 	{/if}
 </main>
+
+{#snippet remove()}
+	<form method="POST" action="?/delete" onsubmit={(e) => confirm('Verhaal verwijderen?') || e.preventDefault()}>
+		<button>Verwijderen</button>
+	</form>
+{/snippet}
 
 <style>
 	main {
@@ -72,6 +87,11 @@
 	}
 	.error {
 		color: #f0a08a;
+	}
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
 	}
 	button {
 		font: inherit;

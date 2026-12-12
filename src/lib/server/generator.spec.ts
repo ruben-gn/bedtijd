@@ -10,7 +10,8 @@ const sql = (f: string) => readFileSync(new URL(`./migrations/${f}`, import.meta
 function setup() {
 	const db = new Database(':memory:');
 	db.pragma('foreign_keys = ON');
-	migrate(db, { './001_children.sql': sql('001_children.sql'), './002_stories.sql': sql('002_stories.sql') });
+	const files = ['001_children.sql', '002_stories.sql', '003_favourite.sql'];
+	migrate(db, Object.fromEntries(files.map((f) => [`./${f}`, sql(f)])));
 	const c = createChild(db, { name: 'Noor', birthDate: '2021-01-01', likes: 'maan', avoid: '' });
 	const id = createStory(db, { childIds: [c], length: 'short', readingAge: 6, wish: '' }, 'test/model');
 	return { db, id };

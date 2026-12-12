@@ -16,12 +16,13 @@ export type Story = ParsedStory & {
 	model: string;
 	cost: number | null;
 	error: string;
+	favourite: boolean;
 	createdAt: string;
 };
 export type StoryRequest = { childIds: number[]; length: Length; readingAge: number; wish: string };
 
 const COLUMNS = `id, status, length, reading_age AS readingAge, wish, raw, title, body, summary, cast_list AS "cast",
-	model, cost, error, created_at AS createdAt`;
+	model, cost, error, favourite, created_at AS createdAt`;
 
 /** Reading Age: floor((youngest + mean) / 2) + 1, in whole years. */
 export function readingAge(ages: number[]): number {
@@ -47,7 +48,32 @@ export function createStory(db: Database.Database, r: StoryRequest, model: strin
 }
 
 export function getStory(db: Database.Database, id: number): Story | undefined {
-	return db.prepare(`SELECT ${COLUMNS} FROM story WHERE id = ?`).get(id) as Story | undefined;
+	const row = db.prepare(`SELECT ${COLUMNS} FROM story WHERE id = ?`).get(id) as any;
+	return row && { ...row, favourite: row.favourite === 1 };
+}
+
+export type LibraryEntry = Pick<Story, 'id' | 'title' | 'status' | 'favourite' | 'createdAt'> & { children: string[] };
+
+/** The Library: every Story newest first, with its Children's names (youngest first). */
+export function listStories(db: Database.Database, { favouritesOnly = false } = {}): LibraryEntry[] {
+	const rows = db
+		.prepare(
+			`SELECT s.id, s.title, s.status, s.favourite, s.created_at AS createdAt,
+			 (SELECT json_group_array(name) FROM (SELECT c.name FROM child c JOIN story_child sc ON sc.child_id = c.id
+			  WHERE sc.story_id = s.id ORDER BY c.birth_date DESC)) AS children
+			 FROM story s WHERE s.favourite = 1 OR NOT ? ORDER BY s.created_at DESC, s.id DESC`
+		)
+		.all(favouritesOnly ? 1 : 0) as any[];
+	return rows.map((r) => ({ ...r, favourite: r.favourite === 1, children: JSON.parse(r.children) }));
+}
+
+export function setFavourite(db: Database.Database, id: number, favourite: boolean): void {
+	db.prepare('UPDATE story SET favourite = ? WHERE id = ?').run(favourite ? 1 : 0, id);
+}
+
+/** Its Child links go with it (ON DELETE CASCADE); the Children stay. */
+export function deleteStory(db: Database.Database, id: number): void {
+	db.prepare('DELETE FROM story WHERE id = ?').run(id);
 }
 
 export function storyChildren(db: Database.Database, id: number): Child[] {
@@ -96,11 +122,11 @@ export function failStory(db: Database.Database, id: number, raw: string, p: Par
 	).run({ id, raw, title: p.title, body: p.body, error });
 }
 
-/** Regenerate: same row, same request, fresh text. */
+/** Regenerate: same row, same request, fresh text. The old text was the Favourite, so the mark goes too. */
 export function resetStory(db: Database.Database, id: number, model: string): void {
 	db.prepare(
 		`UPDATE story SET status = 'generating', raw = '', title = '', body = '', summary = '', cast_list = '',
-		 cost = NULL, error = '', model = ? WHERE id = ?`
+		 cost = NULL, error = '', favourite = 0, model = ? WHERE id = ?`
 	).run(model, id);
 }
 

@@ -13,8 +13,12 @@ The adult who requests and reads aloud a **Story**. The only person who uses the
 _Avoid_: User, reader, admin
 
 **Story**:
-A single generated bedtime tale, kept in the library after generation and written for one or more **Children**.
+A single generated bedtime tale, written for one or more **Children** and kept in the **Library** until the **Parent** deletes it.
 _Avoid_: Tale, generation, output
+
+**Library**:
+Every **Story** the household has, newest first.
+_Avoid_: Archive, history, collection
 
 **Story Request**:
 What the **Parent** asks for: which **Children**, a length, and an optional free-text wish.
@@ -33,5 +37,5 @@ The characters of one **Story**, each with a fixed visual description so that ev
 _Avoid_: Visual bible, character sheet
 
 **Favourite**:
-A **Story** the **Parent** has marked for re-reading.
+A **Story** the **Parent** has marked for re-reading. Regenerating a **Story** replaces its text, so it stops being a **Favourite**.
 _Avoid_: Bookmark, like
