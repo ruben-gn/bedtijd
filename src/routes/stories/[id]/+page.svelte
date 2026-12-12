@@ -55,7 +55,8 @@
 					})}
 					alt=""
 				/>
-			{:else if ill?.status === 'generating'}
+			{:else if ill?.status === 'generating' || (!ill && status === 'generating')}
+				<!-- Illustrations start once the text is done; hold their place while it streams. -->
 				<div class="placeholder"></div>
 			{/if}
 		{/if}

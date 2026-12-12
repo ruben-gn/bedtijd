@@ -5,6 +5,7 @@
 </script>
 
 <main>
+	<p><a href={resolve('/')}>← Bedtijd</a></p>
 	<h1>Kinderen</h1>
 	{#if data.children.length}
 		<ul>
