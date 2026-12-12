@@ -14,6 +14,10 @@ export const variables = defineEnvVars({
 		description: 'OpenRouter API key (account enforces zero data retention).',
 		schema: required('OPENROUTER_API_KEY')
 	},
+	IMAGE_MODEL: {
+		description: 'OpenRouter model id for Illustrations.',
+		schema: (value) => value || 'microsoft/mai-image-2.7-flash'
+	},
 	TEXT_MODEL: {
 		description: 'OpenRouter model id for Story text, e.g. anthropic/claude-opus-5.5.',
 		schema: required('TEXT_MODEL')

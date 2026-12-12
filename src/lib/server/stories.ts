@@ -180,7 +180,7 @@ CAST:
 (one line per recurring character)
 
 Inside the story, at up to 3 natural scene breaks, put a line on its own:
-[[SCENE: <English image prompt describing the scene, naming the cast characters present>]]
+[[SCENE: <English image prompt describing the scene, naming the cast characters present by their exact CAST names>]]
 Do not put a scene marker before the first paragraph.`;
 
 export function buildPrompt(

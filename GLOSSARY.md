@@ -29,7 +29,7 @@ The age a **Story** is written for: the **Children**'s ages averaged with a skew
 _Avoid_: Target age, level
 
 **Illustration**:
-An image shown inline at a scene break the **Story** itself marks. A **Story** has a few at most.
+An image shown inline at a scene break the **Story** itself marks. A **Story** has at most three.
 _Avoid_: Picture, image, cover
 
 **Cast**:

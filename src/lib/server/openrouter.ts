@@ -58,3 +58,29 @@ function errorMessage(body: string): string | undefined {
 		return undefined;
 	}
 }
+
+/** Generates one 3:2 image; `reference` is a base64 PNG to keep characters consistent. Returns PNG bytes and cost. */
+export async function generateImage(
+	opts: { apiKey: string; model: string; prompt: string; reference?: string },
+	fetchFn: typeof fetch = fetch
+): Promise<{ png: Buffer; cost: number | null }> {
+	const res = await fetchFn('https://openrouter.ai/api/v1/images', {
+		method: 'POST',
+		headers: { Authorization: `Bearer ${opts.apiKey}`, 'Content-Type': 'application/json' },
+		body: JSON.stringify({
+			model: opts.model,
+			prompt: opts.prompt,
+			aspect_ratio: '3:2',
+			response_format: 'b64_json',
+			...(opts.reference && {
+				input_references: [{ type: 'image_url', image_url: { url: `data:image/png;base64,${opts.reference}` } }]
+			})
+		})
+	});
+	const text = await res.text();
+	if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${errorMessage(text) ?? text.slice(0, 200)}`);
+	const json = JSON.parse(text);
+	const b64 = json.data?.[0]?.b64_json;
+	if (!b64) throw new Error('OpenRouter gaf geen afbeelding terug.');
+	return { png: Buffer.from(b64, 'base64'), cost: typeof json.usage?.cost === 'number' ? json.usage.cost : null };
+}

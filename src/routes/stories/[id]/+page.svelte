@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { paragraphs, parseStory } from '#lib/storyText.ts';
+	import { blocks, parseStory, scenes } from '#lib/storyText.ts';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 
@@ -8,20 +8,29 @@
 	let raw = $derived(data.story.raw);
 	let status = $derived<string>(data.story.status);
 	let error = $derived(data.story.error);
+	let illustrations = $derived(data.illustrations);
 	const story = $derived(parseStory(raw));
+	const illustrating = $derived(illustrations.some((i) => i.status === 'generating'));
+	const missing = $derived(scenes(story.body).length > illustrations.filter((i) => i.status === 'done').length);
+	const cost = $derived(
+		(data.story.cost ?? 0) + illustrations.reduce((sum, i) => sum + (i.status === 'done' ? (i.cost ?? 0) : 0), 0)
+	);
 
 	$effect(() => {
-		if (data.story.status !== 'generating') return;
+		if (data.story.status !== 'generating' && !data.illustrations.some((i) => i.status === 'generating')) return;
 		const es = new EventSource(resolve('/stories/[id]/stream', { id: String(data.story.id) }));
 		es.onmessage = (m) => {
 			const e = JSON.parse(m.data);
-			if (e.type === 'init') raw = e.raw;
-			else if (e.type === 'delta') raw += e.text;
+			if (e.type === 'init') {
+				raw = e.raw;
+				illustrations = e.illustrations;
+			} else if (e.type === 'delta') raw += e.text;
 			else if (e.type === 'end') {
 				status = e.status;
 				error = e.error;
-				es.close();
-			}
+			} else if (e.type === 'illustration')
+				illustrations = [...illustrations.filter((i) => i.position !== e.illustration.position), e.illustration];
+			else if (e.type === 'close') es.close();
 		};
 		// EventSource reconnects by itself (e.g. after the phone wakes); 'init' then resends all text.
 		return () => es.close();
@@ -33,8 +42,23 @@
 	<p class="muted">Voor {data.children.join(' en ') || '—'} · leesleeftijd {data.story.readingAge}</p>
 	<h1>{story.title || 'Verhaal wordt geschreven…'}</h1>
 
-	{#each paragraphs(story.body) as p}
-		<p>{p}</p>
+	{#each blocks(story.body) as b}
+		{#if typeof b === 'string'}
+			<p>{b}</p>
+		{:else}
+			{@const ill = illustrations.find((i) => i.position === b)}
+			{#if ill?.status === 'done'}
+				<img
+					src={resolve('/stories/[id]/illustrations/[illustration]', {
+						id: String(data.story.id),
+						illustration: String(ill.id)
+					})}
+					alt=""
+				/>
+			{:else if ill?.status === 'generating'}
+				<div class="placeholder"></div>
+			{/if}
+		{/if}
 	{/each}
 
 	{#if status === 'generating'}
@@ -51,9 +75,15 @@
 			<form method="POST" action="?/favourite">
 				<button>{data.story.favourite ? '★' : '☆'} Favoriet</button>
 			</form>
-			<form method="POST" action="?/regenerate"><button>Nieuwe versie</button></form>
+			{#if !illustrating}
+				{#if missing}
+					<form method="POST" action="?/illustrate"><button>Illustraties maken</button></form>
+				{/if}
+				<form method="POST" action="?/regenerate"><button>Nieuwe versie</button></form>
+			{/if}
 			{@render remove()}
 		</div>
+		<p class="muted">Kosten: ${cost.toFixed(3)}</p>
 	{/if}
 </main>
 
@@ -80,6 +110,17 @@
 	.muted {
 		color: #9aa3bd;
 		font-size: 1rem;
+	}
+	img,
+	.placeholder {
+		display: block;
+		width: 100%;
+		aspect-ratio: 3 / 2;
+		border-radius: 0.5rem;
+		margin: 1.5rem 0;
+	}
+	.placeholder {
+		background: #1a2238;
 	}
 	.end {
 		text-align: center;
