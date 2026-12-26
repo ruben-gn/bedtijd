@@ -4,6 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+RUN npm run check && npm test
 # Placeholders: the build analysis validates env vars; real values come from the runtime env.
 RUN OPENROUTER_API_KEY=build TEXT_MODEL=build npm run build && npm prune --omit=dev
 

@@ -1,0 +1,21 @@
+# Minor/patch bumps are grouped and auto-merged once CI passes (workflows/dependabot-automerge.yml).
+# Majors stay open as PRs. Cooldown: hijacked releases are usually yanked within days.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: friday }
+    groups:
+      npm: { update-types: [minor, patch] }
+    cooldown: { default-days: 7 }
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly, day: friday }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: friday }
+    groups:
+      actions: { update-types: [minor, patch] }
+    cooldown: { default-days: 7 }
